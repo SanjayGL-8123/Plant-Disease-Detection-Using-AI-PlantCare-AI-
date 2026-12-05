@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | PlantCare AI{% endblock %}
+{% block heading %}Overview Dashboard{% endblock %}
+
+{% block content %}
+  {% if not model_ready %}
+    <div class="alert error">
+      Trained model not found. Add class folders inside <code>dataset/</code> and run
+      <code>python train_model.py</code> before analyzing images.
+    </div>
+  {% endif %}
+
+  <section class="hero">
+    <div>
+      <small>PLANT HEALTH MONITORING</small>
+      <h2>Grow healthier plants with AI.</h2>
+      <p>Upload a clear leaf image to identify a possible disease using your trained CNN model.</p>
+    </div>
+    <span>🌱</span>
+  </section>
+
+  <section class="stats">
+    <article>
+      <small>Total predictions</small>
+      <b>{{ total }}</b>
+      <span>All image analyses</span>
+    </article>
+    <article>
+      <small>Healthy predictions</small>
+      <b>{{ healthy }}</b>
+      <span>Classified as healthy</span>
+    </article>
+    <article>
+      <small>Disease predictions</small>
+      <b>{{ diseased }}</b>
+      <span>Classified as diseased</span>
+    </article>
+  </section>
+
+  <section class="grid">
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <small>AI ANALYSIS</small>
+          <h3>Detect plant disease</h3>
+        </div>
+        <em>CNN MODEL</em>
+      </div>
+
+      <form action="{{ url_for('predict') }}" method="post" enctype="multipart/form-data">
+        <label class="drop" for="leaf_image">
+          <span class="upload-icon">↑</span>
+          <b>Upload a plant leaf image</b>
+          <span>Choose a file from your computer</span>
+          <small>JPG, JPEG, PNG or WEBP · Max 8 MB</small>
+          <input id="leaf_image" name="leaf_image" type="file" accept=".jpg,.jpeg,.png,.webp" required>
+          <strong id="filename">No image selected</strong>
+        </label>
+        <button type="submit">Analyze leaf image →</button>
+      </form>
+
+      <p class="hint">Use a focused image showing one leaf in good lighting.</p>
+    </article>
+
+    <article class="panel">
+      <small>INSIGHTS</small>
+      <h3>Common detected diseases</h3>
+
+      {% if common %}
+        {% for row in common %}
+          <div class="disease">
+            <div>
+              <b>{{ row['prediction']|nice_name }}</b>
+              <small>{{ row['count'] }} prediction(s)</small>
+            </div>
+            <em>{{ row['count'] }}</em>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty">
+          <span>⌁</span>
+          <b>No disease insights yet</b>
+          <p>Upload leaf images to build dashboard statistics.</p>
+        </div>
+      {% endif %}
+    </article>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <small>LATEST ACTIVITY</small>
+        <h3>Recent predictions</h3>
+      </div>
+      <a href="{{ url_for('history') }}">View all →</a>
+    </div>
+
+    {% if recent %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Prediction</th>
+              <th>Confidence</th>
+              <th>Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in recent %}
+              <tr>
+                <td>{{ r['prediction']|nice_name }}</td>
+                <td>{{ "%.2f"|format(r['confidence']) }}%</td>
+                <td>{{ r['created_at'] }}</td>
+                <td>
+                  <i class="tag {% if 'healthy' in r['prediction']|lower %}good{% else %}warn{% endif %}">
+                    {% if 'healthy' in r['prediction']|lower %}Healthy{% else %}Review{% endif %}
+                  </i>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">Your prediction history appears here after your first analysis.</p>
+    {% endif %}
+  </section>
+
+  <script>
+    const input = document.getElementById('leaf_image');
+    const filenameEl = document.getElementById('filename');
+    input.addEventListener('change', (e) => {
+      filenameEl.textContent = e.target.files.length ? e.target.files[0].name : 'No image selected';
+    });
+  </script>
+{% endblock %}

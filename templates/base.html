@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}PlantCare AI{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <span>🌿</span>
+      <div>
+        <b>PlantCare AI</b>
+        <small>Smart Agriculture</small>
+      </div>
+    </div>
+
+    <nav>
+      <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">
+        ▦ &nbsp; Dashboard
+      </a>
+      <a href="{{ url_for('history') }}" class="{% if request.endpoint == 'history' %}active{% endif %}">
+        ◷ &nbsp; Prediction History
+      </a>
+    </nav>
+
+    <div class="side-note">
+      ✦
+      <p>AI-powered plant health assistant</p>
+    </div>
+
+    <small class="side-foot">Plant Disease Detection<br>Student Project</small>
+  </aside>
+
+  <main>
+    <header>
+      <div>
+        <small>SMART AGRICULTURE PLATFORM</small>
+        <h1>{% block heading %}Dashboard{% endblock %}</h1>
+      </div>
+      <span class="status {% if model_ready %}ready{% else %}pending{% endif %}">
+        ● {% if model_ready %}AI model ready{% else %}Model not trained{% endif %}
+      </span>
+    </header>
+
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in msgs %}
+        <div class="alert {{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+
+    <footer>
+      PlantCare AI · CNN leaf image classification · Verify results with an agricultural expert.
+    </footer>
+  </main>
+</body>
+</html>

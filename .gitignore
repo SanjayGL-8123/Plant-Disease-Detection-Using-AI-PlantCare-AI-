@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+plant_disease_model.keras
+class_names.json
+training_history.png
+predictions.db
+static/uploads/*
+!static/uploads/.gitkeep

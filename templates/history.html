@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction History | PlantCare AI{% endblock %}
+{% block heading %}Prediction History{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <small>SAVED ANALYSES</small>
+        <h3>All predictions</h3>
+        <p class="muted">Results stored locally in SQLite.</p>
+      </div>
+      {% if records %}
+        <form method="post" action="{{ url_for('clear_history') }}" onsubmit="return confirm('Delete all prediction history?')">
+          <button type="submit" class="outline">Clear history</button>
+        </form>
+      {% endif %}
+    </div>
+
+    {% if records %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Image</th>
+              <th>Predicted class</th>
+              <th>Confidence</th>
+              <th>Date and time</th>
+              <th>Category</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in records %}
+              <tr>
+                <td>
+                  <img class="thumb" src="{{ url_for('static', filename='uploads/' + r['filename']) }}" alt="Leaf">
+                </td>
+                <td>{{ r['prediction']|nice_name }}</td>
+                <td>{{ "%.2f"|format(r['confidence']) }}%</td>
+                <td>{{ r['created_at'] }}</td>
+                <td>
+                  <i class="tag {% if 'healthy' in r['prediction']|lower %}good{% else %}warn{% endif %}">
+                    {% if 'healthy' in r['prediction']|lower %}Healthy{% else %}Disease class{% endif %}
+                  </i>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty">
+        <span>◷</span>
+        <b>No prediction history</b>
+        <p>Upload your first leaf image from the dashboard.</p>
+        <a class="button" href="{{ url_for('dashboard') }}">Go to dashboard →</a>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

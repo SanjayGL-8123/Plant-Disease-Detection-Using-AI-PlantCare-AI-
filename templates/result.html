@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction Result | PlantCare AI{% endblock %}
+{% block heading %}Prediction Result{% endblock %}
+
+{% block content %}
+  <section class="result-grid">
+    <article class="panel">
+      <small>UPLOADED LEAF</small>
+      <h3>Image analyzed</h3>
+      <img class="result-img" src="{{ image_url }}" alt="Uploaded leaf">
+      <a href="{{ url_for('dashboard') }}">← Analyze another image</a>
+    </article>
+
+    <article class="panel">
+      <small>AI CLASSIFICATION</small>
+      <div class="result-icon">✦</div>
+      <h2>{{ prediction }}</h2>
+      <p class="muted">Predicted class from the trained CNN model</p>
+
+      <div class="confidence">
+        <span>Model confidence</span>
+        <b>{{ confidence }}%</b>
+      </div>
+      <div class="bar">
+        <i style="width: {{ confidence }}%"></i>
+      </div>
+
+      <div class="advice">
+        <b>General guidance</b>
+        <p>{{ advice }}</p>
+      </div>
+
+      <p class="disclaimer">
+        Confidence is a model probability, not a confirmed diagnosis. Consult an agricultural expert before treatment.
+      </p>
+
+      <a class="button" href="{{ url_for('history') }}">View prediction history →</a>
+    </article>
+  </section>
+{% endblock %}
